@@ -1,0 +1,47 @@
+<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>:root{color-scheme:light dark;}html,body{margin:0;padding:0;background:#ffffff;color:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}*{box-sizing:border-box;}body{padding:12px;}@media (prefers-color-scheme: dark){html,body{background:#0f172a;color:#f8fafc;}}html,body{min-height:0!important;height:auto!important;}body{zoom:1.3;max-width:100%;overflow-x:hidden;}button{font-size:14px;padding:6px 14px;}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+:root{--b:#fff;--t:#1d2433;--c:#eef1f7;--a:#2f6fed;--f:#1f9d55;--n:#d9534f}
+@media(prefers-color-scheme:dark){:root{--b:#141824;--t:#e6e9f2;--c:#232a3b;--a:#6c9bff;--f:#46c97f;--n:#ff7b76}}
+body{margin:0;background:var(--b);color:var(--t);font:16px system-ui,sans-serif}
+#w{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:19px;margin:0 0 12px}
+#fl{display:flex;flex-wrap:wrap;gap:8px}
+.s{background:var(--c);padding:6px 12px;border-radius:16px;opacity:.45;position:relative;margin-right:14px}
+.s:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:6px}
+.s.d{opacity:.8}.s.c{opacity:1;background:var(--a);color:#fff;font-weight:700}
+#p{background:var(--c);border-left:5px solid var(--a);border-radius:8px;padding:10px 14px;margin:12px 0}
+#p b{display:block;margin-bottom:4px}
+svg{width:100%;height:auto;background:var(--c);border-radius:8px}
+svg text{fill:var(--t);font-size:15px}
+#k{margin:8px 0;min-height:24px;font-weight:700}
+button{font-size:15px;padding:6px 12px;border-radius:6px;border:0;background:var(--a);color:#fff;margin-right:6px;cursor:pointer}
+</style><style>html{display:flex!important;min-height:100vh!important;box-sizing:border-box!important;padding:clamp(20px,5vmin,56px)!important;align-items:center;justify-content:center}body{flex:1 1 auto;margin:0;background:transparent!important}</style></head><body><div id="w"><h1>Classifying a new face patch by its neighbours (kNN)</h1><div id="fl"></div><div id="p"></div>
+<svg id="v" viewBox="0 0 600 300"></svg><div id="k"></div>
+<div><button onclick="go(i-1)">Back</button><button id="pp" onclick="tg()">Pause</button><button onclick="go(i+1)">Next</button><button onclick="go(0);run()">Replay</button></div></div>
+<script>
+var N=["New patch","Two features","Labelled patches","Nearest k","Count labels","Predicted label"],
+D=["A new patch q arrives with no label; we must decide face or no_face.","q has edge_density 0.50 and brightness 120: its position among the examples.","The eight labelled patches P1 to P8 are placed using the same two features.","With k=5 we highlight the closest patches one by one: P7, P6, P3, P1, P2.","Count labels among them: 3 face (P3, P1, P2) against 2 no_face (P7, P6).","Face wins 3 to 2, so q is predicted face. (k=1 or 3 would say no_face.)"],
+X=[[.6,130],[.55,110],[.4,125],[.45,100],[.52,135],[.3,118],[.35,122],[.7,90]],
+Y=[1,1,1,1,1,0,0,0],O=[6,5,2,0,1],i=0,pl=1,T,fl=document.getElementById("fl");
+N.forEach(function(n,j){fl.innerHTML+='<div class="s">'+(j+1)+'. '+n+'</div>'});
+function px(e){return 60+(e-.25)*900}function py(b){return 270-(b-85)*5}
+function go(n){i=Math.max(0,Math.min(5,n));draw()}
+function draw(){
+[].forEach.call(fl.children,function(e,j){e.className="s"+(j<i?" d":j==i?" c":"")});
+p.innerHTML="<b>Step "+(i+1)+" of 6: "+N[i]+"</b>"+D[i];
+var s="",h=i>=3?(i==3?0:5):0,m=i>=3?O.length:0,f=0,u=0;
+if(i>=2)X.forEach(function(r,j){var on=i>=3&&O.indexOf(j)>-1,c=Y[j]?"var(--f)":"var(--n)";
+s+='<circle cx="'+px(r[0])+'" cy="'+py(r[1])+'" r="'+(on?12:8)+'" fill="'+c+'" stroke="var(--t)" stroke-width="'+(on?3:0)+'"/><text x="'+(px(r[0])+12)+'" y="'+(py(r[1])-8)+'">P'+(j+1)+'</text>'});
+if(i>=0)s+='<rect x="'+(px(.5)-7)+'" y="'+(py(120)-7)+'" width="14" height="14" fill="'+(i==5?"var(--f)":"var(--a)")+'"/><text x="'+(px(.5)+10)+'" y="'+(py(120)+20)+'">q'+(i>=1?" (0.50, 120)":"")+'</text>';
+s+='<text x="10" y="20">brightness ↑</text><text x="480" y="292">edge_density →</text>';
+v.innerHTML=s;
+k.innerHTML=i==3?"Nearest k=5: P7, P6, P3, P1, P2":i==4?"face 3  vs  no_face 2":i==5?"q = face":"";
+if(i==2)k.textContent="Legend: green = face, red = no_face";
+}
+function run(){clearInterval(T);pl=1;pp.textContent="Pause";T=setInterval(function(){if(i>=5){clearInterval(T);pl=0;pp.textContent="Play"}else go(i+1)},3000)}
+function tg(){if(pl){clearInterval(T);pl=0;pp.textContent="Play"}else{if(i>=5)go(0);run()}}
+go(0);run();
+</script><script>(function(){function r(){try{var h=Math.ceil(document.body.getBoundingClientRect().height);
+parent.postMessage({type:'scaler-animation-height',height:h},'*');}catch(e){}}
+window.addEventListener('load',r);window.addEventListener('resize',r);
+if(window.ResizeObserver){new ResizeObserver(r).observe(document.body);}
+setInterval(r,1000);r();})();</script></body></html>
