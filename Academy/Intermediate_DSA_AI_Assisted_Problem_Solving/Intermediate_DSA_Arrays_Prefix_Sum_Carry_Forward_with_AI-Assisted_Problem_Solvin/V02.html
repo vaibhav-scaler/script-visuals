@@ -1,0 +1,49 @@
+<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>:root{color-scheme:light dark;}html,body{margin:0;padding:0;background:#ffffff;color:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}*{box-sizing:border-box;}body{padding:12px;}@media (prefers-color-scheme: dark){html,body{background:#0f172a;color:#f8fafc;}}html,body{min-height:0!important;height:auto!important;}body{zoom:1.3;max-width:100%;overflow-x:hidden;}button{font-size:14px;padding:6px 14px;}</style><meta charset="utf-8"><title>Prefix Sum</title><style>
+:root{--b:#fff;--t:#1b2330;--c:#eef2f7;--a:#2563eb;--g:#16a34a;--o:#f59e0b}
+@media(prefers-color-scheme:dark){:root{--b:#10151c;--t:#e6ebf2;--c:#1f2733;--a:#60a5fa;--g:#4ade80;--o:#fbbf24}}
+body{margin:0;background:var(--b);color:var(--t);font:16px system-ui,sans-serif}
+#w{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:0 0 10px}
+#f{display:flex;flex-wrap:wrap;gap:8px}
+.s{background:var(--c);padding:6px 22px 6px 10px;border-radius:8px;position:relative;opacity:.45;font-size:15px}
+.s::after{content:'→';position:absolute;right:5px}
+.s.d{opacity:.8}.s.n{opacity:1;outline:2px solid var(--a);font-weight:700}
+#p{background:var(--c);border-left:5px solid var(--a);padding:10px 12px;margin:12px 0;border-radius:8px}
+#p b{display:block;margin-bottom:4px}
+#st{text-align:center;padding:8px 0}
+.r{display:flex;justify-content:center;gap:6px;margin:6px 0;align-items:center;flex-wrap:wrap}
+.l{width:40px;text-align:right;font-size:15px}
+.c{width:48px;height:44px;border:2px solid var(--c);background:var(--c);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.i{font-size:15px;opacity:.6;width:48px}
+.h{border-color:var(--a)}.f{background:var(--g);color:#000}.q{background:var(--o);color:#000}
+#m{min-height:24px;margin-top:8px;font-weight:700}
+#k{display:flex;gap:8px;justify-content:center}
+button{padding:5px 12px;font-size:15px;border-radius:6px;border:1px solid var(--a);background:var(--b);color:var(--t);cursor:pointer}
+</style><style>html{display:flex!important;min-height:100vh!important;box-sizing:border-box!important;padding:clamp(20px,5vmin,56px)!important;align-items:center;justify-content:center}body{flex:1 1 auto;margin:0;background:transparent!important}</style></head><body><div id="w"><h1>Prefix Sum Introduction</h1><div id="f"></div><div id="p"></div><div id="st"></div><div id="k"><button onclick="go(-1)">Back</button><button id="pp" onclick="tg()">Pause</button><button onclick="go(1)">Next</button><button onclick="rp()">Replay</button></div></div><script>
+var A=[3,2,5,1,4],N=['Array A','Array pf','pf[i] = pf[i-1] + A[i]','Query L, R','pf[R] - pf[L-1]','L = 0: pf[R]'];
+var D=['We get the array A and many queries. Looping from L to R each time costs O(N x Q).','pf is built once, in O(N). Each pf[i] will hold the sum of A[0] to A[i].','pf[0] = A[0], then each cell adds the next A[i] to the previous pf cell.','A query gives L = 1 and R = 3. We want the sum of A[1] to A[3].','sum(L, R) = pf[R] - pf[L-1] = pf[3] - pf[0] = 11 - 3 = 8, which matches 2 + 5 + 1. O(1) per query.','When L = 0 there is no pf[-1], so sum(0, R) = pf[R]. For R = 3 the sum is pf[3] = 11.'];
+var s=0,k=0,tm,pl=true,pf=[3,5,10,11,15];
+function row(n,v,cl){var h='<div class="r"><span class="l">'+n+'</span>';v.forEach(function(x,i){h+='<div class="c '+(cl[i]||'')+'">'+x+'</div>'});return h+'</div>'}
+function draw(){var f='';N.forEach(function(n,i){f+='<div class="s '+(i<s?'d':i==s?'n':'')+'">'+(i<s?'✓ ':(i+1)+'. ')+n+'</div>'});
+document.getElementById('f').innerHTML=f;
+document.getElementById('p').innerHTML='<b>Step '+(s+1)+' of 6: '+N[s]+'</b>'+D[s];
+var ix='<div class="r"><span class="l"></span>'+[0,1,2,3,4].map(function(i){return '<div class="i">'+i+'</div>'}).join('')+'</div>';
+var ac={},pc={},v=['','','','',''],m='';
+if(s==2){for(var i=0;i<5;i++){if(i<k)v[i]=pf[i];}ac[k-1]='h';pc[k-1]='f';if(k==0)m='Press on: filling pf one cell at a time';else m='pf['+(k-1)+'] = '+(k==1?'A[0] = 3':pf[k-2]+' + '+A[k-1]+' = '+pf[k-1])}
+if(s>=3){v=pf.slice();}
+if(s==3||s==4){[1,2,3].forEach(function(i){ac[i]='q'});}
+if(s==4){pc[3]='f';pc[0]='h';m='11 - 3 = 8'}
+if(s==5){[0,1,2,3].forEach(function(i){ac[i]='q'});pc[3]='f';m='sum(0, 3) = pf[3] = 11'}
+if(s==3)m='L = 1, R = 3';
+document.getElementById('st').innerHTML=ix+row('A',A,ac)+(s>0?row('pf',v,pc):'')+'<div id="m">'+m+'</div>'}
+function tick(){if(s==2&&k<5){k++;draw();return}if(s<5){s++;k=0;if(s==2)k=0;draw();if(s==2)setTimeout(function(){},0)}else{pl=false;document.getElementById('pp').textContent='Play';clearInterval(tm)}}
+function st(){clearInterval(tm);tm=setInterval(tick,s==2?900:3000);}
+function go(d){s=Math.max(0,Math.min(5,s+d));k=s==2?(d<0?0:5):0;if(s==2)k=5;draw()}
+function tg(){pl=!pl;document.getElementById('pp').textContent=pl?'Pause':'Play';if(pl)st();else clearInterval(tm)}
+function rp(){s=0;k=0;pl=true;document.getElementById('pp').textContent='Pause';draw();st()}
+draw();st();
+</script><script>(function(){function r(){try{var h=Math.ceil(document.body.getBoundingClientRect().height);
+parent.postMessage({type:'scaler-animation-height',height:h},'*');}catch(e){}}
+window.addEventListener('load',r);window.addEventListener('resize',r);
+if(window.ResizeObserver){new ResizeObserver(r).observe(document.body);}
+setInterval(r,1000);r();})();</script></body></html>
