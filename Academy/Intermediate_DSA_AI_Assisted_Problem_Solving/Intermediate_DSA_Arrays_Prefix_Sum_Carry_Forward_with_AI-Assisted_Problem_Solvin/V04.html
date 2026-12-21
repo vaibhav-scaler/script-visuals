@@ -1,0 +1,49 @@
+<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>:root{color-scheme:light dark;}html,body{margin:0;padding:0;background:#ffffff;color:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}*{box-sizing:border-box;}body{padding:12px;}@media (prefers-color-scheme: dark){html,body{background:#0f172a;color:#f8fafc;}}html,body{min-height:0!important;height:auto!important;}body{zoom:1.3;max-width:100%;overflow-x:hidden;}button{font-size:14px;padding:6px 14px;}</style><meta charset="utf-8"><title>AG Pairs</title><style>
+:root{--b:#fff;--t:#1a1a2e;--c:#f1f4f9;--a:#2563eb;--g:#16a34a;--m:#cbd5e1}
+@media(prefers-color-scheme:dark){:root{--b:#12151f;--t:#e8ecf5;--c:#1e2433;--a:#60a5fa;--g:#4ade80;--m:#475569}}
+body{margin:0;padding:16px;background:var(--b);color:var(--t);font:15px system-ui,sans-serif;max-width:720px;margin:auto}
+.f{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:12px}
+.n{padding:6px 8px;border-radius:8px;background:var(--c);font-size:12px;opacity:.4;border:2px solid transparent}
+.n.d{opacity:.75;text-decoration:line-through}.n.on{opacity:1;border-color:var(--a);font-weight:700;text-decoration:none}
+.p{background:var(--c);padding:12px;border-radius:10px;margin-bottom:12px}
+.s{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.k{width:48px;height:54px;border-radius:8px;border:2px solid var(--m);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 20px monospace;position:relative}
+.k small{font-size:11px;font-weight:400}.k.cur{border-color:var(--a);background:var(--c);transform:translateY(-4px)}
+.k.pa{color:var(--a)}.k.pg{color:var(--g)}
+.v{display:flex;gap:12px;justify-content:center;font-size:18px}.v b{font-size:26px}
+button{padding:7px 14px;border-radius:8px;border:1px solid var(--m);background:var(--c);color:var(--t);cursor:pointer}
+</style><style>html{display:flex!important;min-height:100vh!important;box-sizing:border-box!important;padding:clamp(20px,5vmin,56px)!important;align-items:center;justify-content:center}body{flex:1 1 auto;margin:0;background:transparent!important}</style></head><body>
+<h3>AG pairs: carry forward on "aagag"</h3>
+<div class="f" id="f"></div>
+<div class="p"><b id="h"></b><div id="d"></div></div>
+<div class="s" id="s"></div>
+<div class="v"><div>i = <b id="i">-</b></div><div>countA = <b id="c">0</b></div><div>pairs = <b id="r">0</b></div></div>
+<p style="text-align:center"><button onclick="go(-1)">Back</button> <button id="pp" onclick="tp()">Pause</button> <button onclick="go(1)">Next</button> <button onclick="rp()">Replay</button></p>
+<script>
+var S="aagag",N=["String of a and g","Pointer i","countA","On 'a': countA++","On 'g': pairs += countA","pairs total"];
+var T=[];
+T.push({s:0,i:-1,c:0,r:0,d:"We have the string aagag: 'a' at 0, 1, 3 and 'g' at 2, 4. We want every 'a' before a 'g'."});
+T.push({s:1,i:0,c:0,r:0,d:"Pointer i walks the string once, left to right, looking at one character each time."});
+T.push({s:2,i:0,c:0,r:0,d:"countA starts at 0. It carries forward how many 'a' we have seen so far."});
+var c=0,r=0;
+for(var k=0;k<5;k++){if(S[k]=="a"){c++;T.push({s:3,i:k,c:c,r:r,d:"i = "+k+" is 'a', so countA goes up to "+c+". pairs stays "+r+"."})}
+else{r+=c;T.push({s:4,i:k,c:c,r:r,d:"i = "+k+" is 'g'. Every one of the "+c+" 'a' before it pairs with it, so pairs becomes "+r+"."})}}
+T.push({s:5,i:-1,c:c,r:r,d:"Done in one pass, O(N): the ag pair count is "+r+", matching brute force O(N²)."});
+var p=0,pl=1,tm;
+function show(){var f="";N.forEach(function(x,j){f+=(j?"→ ":"")+"<span class='n "+(j<T[p].s?"d":j==T[p].s?"on":"")+"'>"+(j+1)+". "+x+"</span>"});
+document.getElementById("f").innerHTML=f;var t=T[p];
+document.getElementById("h").textContent="Step "+(t.s+1)+" of 6: "+N[t.s]+" (move "+(p+1)+"/"+T.length+")";
+document.getElementById("d").textContent=t.d;
+var h="";for(var k=0;k<5;k++)h+="<div class='k "+(k==t.i?"cur ":"")+(S[k]=="a"?"pa":"pg")+"'>"+S[k]+"<small>"+k+"</small></div>";
+document.getElementById("s").innerHTML=h;
+document.getElementById("i").textContent=t.i<0?"-":t.i;document.getElementById("c").textContent=t.c;document.getElementById("r").textContent=t.r}
+function sch(){clearTimeout(tm);if(pl&&p<T.length-1)tm=setTimeout(function(){p++;show();sch()},3000);else if(p>=T.length-1){pl=0;document.getElementById("pp").textContent="Play"}}
+function go(d){p=Math.max(0,Math.min(T.length-1,p+d));show();sch()}
+function tp(){pl=!pl;document.getElementById("pp").textContent=pl?"Pause":"Play";if(pl&&p>=T.length-1)p=0;show();sch()}
+function rp(){p=0;pl=1;document.getElementById("pp").textContent="Pause";show();sch()}
+show();sch();
+</script><script>(function(){function r(){try{var h=Math.ceil(document.body.getBoundingClientRect().height);
+parent.postMessage({type:'scaler-animation-height',height:h},'*');}catch(e){}}
+window.addEventListener('load',r);window.addEventListener('resize',r);
+if(window.ResizeObserver){new ResizeObserver(r).observe(document.body);}
+setInterval(r,1000);r();})();</script></body></html>
