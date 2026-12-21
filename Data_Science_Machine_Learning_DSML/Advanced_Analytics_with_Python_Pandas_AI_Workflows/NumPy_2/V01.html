@@ -1,0 +1,53 @@
+<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>:root{color-scheme:light dark;}html,body{margin:0;padding:0;background:#ffffff;color:#0f172a;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;}*{box-sizing:border-box;}body{padding:12px;}@media (prefers-color-scheme: dark){html,body{background:#0f172a;color:#f8fafc;}}html,body{min-height:0!important;height:auto!important;}body{zoom:1.3;max-width:100%;overflow-x:hidden;}button{font-size:14px;padding:6px 14px;}</style><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Summarizing CRED Spend</title><style>
+:root{--b:#fff;--t:#1b1f2a;--c:#f1f3f8;--a:#5b4bff;--g:#1a9d5c;--o:#e8590c}
+@media(prefers-color-scheme:dark){:root{--b:#14161d;--t:#e8eaf2;--c:#232734;--a:#8f84ff;--g:#4cd08a;--o:#ff9a57}}
+body{margin:0;padding:14px;background:var(--b);color:var(--t);font:15px system-ui,sans-serif;max-width:720px;margin:auto}
+.fl{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.n{padding:6px 8px;border-radius:16px;background:var(--c);font-size:12px;opacity:.45}
+.n.on{opacity:1;background:var(--a);color:#fff}.n.dn{opacity:.8;color:var(--g)}
+.p{background:var(--c);border-radius:10px;padding:10px;margin-bottom:10px}
+.p b{display:block;margin-bottom:4px}
+table{border-collapse:collapse;margin:8px auto;text-align:center}
+td,th{padding:7px 12px;border:1px solid #8884;min-width:46px;transition:.4s}
+.h{background:var(--a);color:#fff}.s{background:var(--g);color:#fff;font-weight:700}
+.r{background:var(--o);color:#fff;font-weight:700}
+.ar{color:var(--o);font-weight:700;text-align:center;min-height:24px}
+button{padding:7px 12px;border:0;border-radius:8px;background:var(--a);color:#fff;cursor:pointer;margin-right:4px}
+code{display:block;text-align:center;margin-top:6px}
+</style><style>html{display:flex!important;min-height:100vh!important;box-sizing:border-box!important;padding:clamp(20px,5vmin,56px)!important;align-items:center;justify-content:center}body{flex:1 1 auto;margin:0;background:transparent!important}</style></head><body>
+<div class="fl" id="fl"></div>
+<div class="p"><b id="h"></b><span id="d"></span></div>
+<div class="ar" id="ar"></div>
+<div id="tb"></div><code id="cd"></code>
+<p><button onclick="go(-1)">Back</button><button id="pp" onclick="tp()">Pause</button><button onclick="go(1)">Next</button><button onclick="rp()">Replay</button></p>
+<script>
+var N=["Asha","Ravi","Meera","Kabir"],M=["Jan","Feb","Mar"],D=[[4200,5100,6000],[1500,1800,1200],[7000,6500,7200],[3000,3000,2500]];
+var S=[{n:"CRED table: users x months",d:"One row is one user and one column is one month, in rupees. 4x3 means 12 numbers.",c:"spend.shape  # (4, 3)"},
+{n:"axis=0: one value per month",d:"axis=0 runs down the rows, so each month column collapses into one total.",c:"spend.sum(axis=0)  # [15700 16400 16900]"},
+{n:"axis=1: one value per user",d:"Reset, then axis=1 runs across the columns, so each user row collapses into one total.",c:"spend.sum(axis=1)  # [15300 4500 20700 8500]"},
+{n:"argmax: index of top spender",d:"argmax returns a position, not a value. On the user totals it points to Meera, index 2.",c:"spend.sum(axis=1).argmax()  # 2"},
+{n:"Result shape shrinks",d:"(4, 3) became (3,) with axis=0 and (4,) with axis=1. The axis you sum over disappears.",c:"sum(axis=0).shape (3,)  sum(axis=1).shape (4,)"}];
+var i=0,pl=true,tm;
+function T(a,b){return D.map(function(r){return r})}
+function draw(){
+var f=document.getElementById("fl");f.innerHTML=S.map(function(s,k){return '<span class="n '+(k==i?'on':k<i?'dn':'')+'">'+(k<i?'✓ ':(k+1)+'. ')+s.n+'</span>'+(k<4?'→':'')}).join('');
+h.textContent="Step "+(i+1)+" of 5: "+S[i].n;d.textContent=S[i].d;cd.textContent=S[i].c;
+var cs=[0,0,0],rs=[0,0,0,0];D.forEach(function(r,y){r.forEach(function(v,x){cs[x]+=v;rs[y]+=v})});
+var t='<table><tr><th></th>'+M.map(function(m){return '<th class="h">'+m+'</th>'}).join('')+(i==2||i==3?'<th class="h">Total</th>':'')+'</tr>';
+if(i==1||i==4){}
+D.forEach(function(r,y){var top=i==3&&y==2;
+t+='<tr><th class="h">'+N[y]+'</th>'+r.map(function(v){return '<td'+(i==1?' style="opacity:.35"':'')+'>'+v+'</td>'}).join('')+(i==2||i==3?'<td class="'+(top?'r':'s')+'">'+rs[y]+(top?' ← argmax=2':'')+'</td>':'')+'</tr>'});
+if(i==1||i==4)t+='<tr><th class="h">Total</th>'+cs.map(function(v){return '<td class="s">'+v+'</td>'}).join('')+'</tr>';
+t+='</table>';tb.innerHTML=t;
+ar.textContent=i==1?"↓ ↓ ↓  axis=0 runs down the rows":i==2||i==3?"→ axis=1 runs across the columns →":i==4?"(4,3) → (3,) by axis=0 and (4,) by axis=1":"";
+}
+function sch(){clearTimeout(tm);if(pl&&i<4)tm=setTimeout(function(){i++;draw();sch()},3000);else if(i>=4){pl=false;pp.textContent="Play"}}
+function go(k){i=Math.max(0,Math.min(4,i+k));draw();sch()}
+function tp(){pl=!pl;if(pl&&i>=4)i=0;pp.textContent=pl?"Pause":"Play";draw();sch()}
+function rp(){i=0;pl=true;pp.textContent="Pause";draw();sch()}
+draw();sch();
+</script><script>(function(){function r(){try{var h=Math.ceil(document.body.getBoundingClientRect().height);
+parent.postMessage({type:'scaler-animation-height',height:h},'*');}catch(e){}}
+window.addEventListener('load',r);window.addEventListener('resize',r);
+if(window.ResizeObserver){new ResizeObserver(r).observe(document.body);}
+setInterval(r,1000);r();})();</script></body></html>
